@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router';
+import BlogDetail from '../pages/Blog/BlogDetail';
 import {
   Home,
   Products,
@@ -399,6 +400,7 @@ export const router = createBrowserRouter([
       { path: 'products/:id', element: <ProductDetail />, loader: dataLoader },
       { path: 'cart', element: <Cart /> },
       { path: 'blog', element: <Blog /> },
+      { path: 'blog/:slug', element: <BlogDetail /> },
       { path: 'compare', element: <Compare /> },
       { path: 'login', element: <Login /> },
       { path: 'register', element: <Register /> },

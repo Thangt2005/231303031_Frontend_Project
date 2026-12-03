@@ -6,9 +6,9 @@ export default defineConfig({
 
   server: {
     proxy: {
-      // Vite chuyển yêu cầu đến Sneaker News 
+      // Vite chuyển yêu cầu đến Sneaker Daily 
       '/rss-proxy': {
-        target: 'https://sneakernews.com',
+        target: 'https://sneakerdaily.vn',
         changeOrigin: true,
         proxyTimeout: 7000,
         rewrite: (path) => path.replace(/^\/rss-proxy/, ''),

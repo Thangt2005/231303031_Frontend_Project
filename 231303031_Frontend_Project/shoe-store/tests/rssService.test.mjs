@@ -58,10 +58,10 @@ test('Proxy chạy được thì không đọc blog.xml', async () => {
     return new Response(blogXml);
   };
 
-  const posts = await getBlogPosts();
+  const posts = await getBlogPosts(true);
 
   assert.equal(posts.length, 6);
-  assert.deepEqual(urls, ['/rss-proxy/feed/']);
+ assert.deepEqual(urls, ['/rss-proxy/feed/']);
 });
 
 test('Proxy lỗi thì đọc blog.xml', async () => {
@@ -77,7 +77,7 @@ test('Proxy lỗi thì đọc blog.xml', async () => {
     return new Response('', { status: 502 });
   };
 
-  const posts = await getBlogPosts();
+  const posts = await getBlogPosts(true);
 
   assert.equal(posts.length, 6);
   assert.deepEqual(urls, ['/rss-proxy/feed/', '/blog.xml']);
@@ -88,5 +88,5 @@ test('Báo lỗi khi cả proxy và blog.xml đều lỗi', async () => {
     throw new Error('Mất mạng');
   };
 
-  await assert.rejects(getBlogPosts());
+  await assert.rejects(getBlogPosts(true));
 });
