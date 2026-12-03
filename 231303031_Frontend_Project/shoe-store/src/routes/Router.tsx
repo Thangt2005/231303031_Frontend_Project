@@ -12,7 +12,9 @@ import {
   NotFound,
   Checkout,
   Orders,
+  Vouchers,
   Compare,
+  Wishlist,
 } from '../pages';
 import { Account } from '../pages';
 import Layout from '../layouts/Layout';
@@ -401,7 +403,9 @@ export const router = createBrowserRouter([
       { path: 'cart', element: <Cart /> },
       { path: 'blog', element: <Blog /> },
       { path: 'blog/:slug', element: <BlogDetail /> },
+      { path: 'vouchers', element: <Vouchers /> },
       { path: 'compare', element: <Compare /> },
+      { path: 'wishlist', element: <Wishlist /> },
       { path: 'login', element: <Login /> },
       { path: 'register', element: <Register /> },
       { path: 'forgot-password', element: <ForgotPassword /> },
