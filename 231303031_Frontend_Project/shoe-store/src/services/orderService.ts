@@ -161,7 +161,7 @@ export function addOrder(data: NewOrder): Order {
   const order: Order = {
     ...data,
     id: `DH${Date.now().toString().slice(-6)}`,
-    status: 'Đang xử lý',
+    status: data.status || 'Đang xử lý',
     createdAt: new Date().toLocaleString('vi-VN'),
   };
   const map = readMap();

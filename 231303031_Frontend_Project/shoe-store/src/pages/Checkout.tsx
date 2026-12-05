@@ -1,5 +1,6 @@
 import { useState, FormEvent } from 'react';
 import { Link } from 'react-router';
+import BankModal from '../components/BankModal';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { addOrder, fmtPay, itemColor, itemSize } from '../services/orderService';
@@ -16,25 +17,12 @@ export default function Checkout() {
   const [note, setNote] = useState('');
   const [pay, setPay] = useState<PayMethod>('cod');
   const [err, setErr] = useState('');
+  const [qrOpen, setQrOpen] = useState(false);
   const [done, setDone] = useState<Order | null>(null);
 
   if (!user) return null;
 
-  const onSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (cart.length === 0) {
-      setErr('Giỏ hàng đang trống.');
-      return;
-    }
-    if (!name.trim() || !sdt.trim() || !address.trim()) {
-      setErr('Vui lòng nhập đầy đủ họ tên, số điện thoại và địa chỉ.');
-      return;
-    }
-    if (!/^[0-9]{9,11}$/.test(sdt.trim())) {
-      setErr('Số điện thoại không hợp lệ.');
-      return;
-    }
-
+  const makeOrder = (status: string) => {
     const order = addOrder({
       uid: user.id,
       name: name.trim(),
@@ -55,11 +43,37 @@ export default function Checkout() {
       code: voucher?.code || '',
       off,
       final: finalPrice,
+      status,
     });
 
     clearCart();
     setErr('');
+    setQrOpen(false);
     setDone(order);
+  };
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (cart.length === 0) {
+      setErr('Giỏ hàng đang trống.');
+      return;
+    }
+    if (!name.trim() || !sdt.trim() || !address.trim()) {
+      setErr('Vui lòng nhập đầy đủ họ tên, số điện thoại và địa chỉ.');
+      return;
+    }
+    if (!/^[0-9]{9,11}$/.test(sdt.trim())) {
+      setErr('Số điện thoại không hợp lệ.');
+      return;
+    }
+
+    if (pay === 'bank') {
+      setErr('');
+      setQrOpen(true);
+      return;
+    }
+
+    makeOrder('Đang xử lý');
   };
 
   if (done) {
@@ -244,6 +258,13 @@ export default function Checkout() {
           </div>
         </form>
       )}
+
+      <BankModal
+        open={qrOpen}
+        amount={finalPrice}
+        onClose={() => setQrOpen(false)}
+        onConfirm={() => makeOrder('Đã thanh toán')}
+      />
     </div>
   );
 }

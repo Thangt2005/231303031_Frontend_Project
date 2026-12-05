@@ -237,6 +237,84 @@
   border-color: var(--co-black);
 }
 
+.co-modal-bg {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.co-modal-bg::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: var(--co-black);
+  opacity: 0.5;
+}
+
+.co-modal {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 400px;
+  background: var(--co-white);
+  border: 1px solid var(--co-black);
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.co-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--co-border);
+}
+
+.co-modal-head h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--co-black);
+}
+
+.co-close {
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: var(--co-dark);
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.co-qr {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.co-qr img,
+.co-qr svg {
+  width: 270px;
+  height: 270px;
+  border: 1px solid var(--co-border);
+  border-radius: 6px;
+  padding: 6px;
+  background: var(--co-white);
+  object-fit: contain;
+}
+
+.co-bank-info {
+  background: var(--co-light);
+  border: 1px solid var(--co-border);
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
 .ord-head {
   display: flex;
   justify-content: space-between;
