@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { fmtPay, getOrders } from '../services/orderService';
 import '../styles/checkout.css';
 
-const TABS = ['Tất cả', 'Đang xử lý', 'Đang giao hàng', 'Đã giao', 'Đã hủy'];
+const TABS = ['Tất cả', 'Đang xử lý', 'Đã thanh toán', 'Đang giao hàng', 'Đã giao', 'Đã hủy'];
 
 export default function Orders() {
   const { user } = useAuth();
