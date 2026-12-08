@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import '../../styles/login.css';
 
 export default function ForgotPasswordForm() {
-  const { resetPass } = useAuth();
+  const { resetPass, loading } = useAuth();
   const [email, setEmail] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [error, setError] = useState('');
@@ -15,13 +15,13 @@ export default function ForgotPasswordForm() {
     if (newPassword) setNewPassword('');
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
     const generatedPassword = `Shoe@${randomSuffix}`;
 
-    const result = resetPass(email, generatedPassword);
+    const result = await resetPass(email, generatedPassword);
 
     if (!result.success) {
       setError(result.message || 'Email không tồn tại');
@@ -52,13 +52,14 @@ export default function ForgotPasswordForm() {
           />
           {newPassword && (
             <span className="forgot-password-hint">
-              Đã gửi mật khẩu mới. Mật khẩu mới: <strong>{newPassword}</strong>.
+              Đã gửi mật khẩu mới:{' '}
+              <strong style={{ userSelect: 'all' }}>{newPassword}</strong>
             </span>
           )}
         </div>
 
-        <button type="submit" className="login-submit-btn">
-          Lấy lại mật khẩu
+        <button type="submit" className="login-submit-btn" disabled={loading}>
+          {loading ? 'Đang xử lý...' : 'Lấy lại mật khẩu'}
         </button>
 
         <div className="login-form-footer">

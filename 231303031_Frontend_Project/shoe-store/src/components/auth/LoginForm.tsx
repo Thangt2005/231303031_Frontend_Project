@@ -9,7 +9,7 @@ interface LoginFormProps {
 }
 
 export default function LoginForm({ onSuccess, message }: LoginFormProps) {
-  const { login } = useAuth();
+  const { login, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [formData, setFormData] = useState({
@@ -35,9 +35,9 @@ export default function LoginForm({ onSuccess, message }: LoginFormProps) {
     }));
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const result = login(formData.username, formData.password);
+    const result = await login(formData.username, formData.password);
 
     if (!result.success) {
       setError(result.message || '');
@@ -98,8 +98,8 @@ export default function LoginForm({ onSuccess, message }: LoginFormProps) {
           <Link to="/forgot-password" className="login-forgot-link">Quên mật khẩu?</Link>
         </div>
 
-        <button type="submit" className="login-submit-btn">
-          Đăng nhập
+        <button type="submit" className="login-submit-btn" disabled={loading}>
+          {loading ? 'Đang đăng nhập...' : 'Đăng nhập'}
         </button>
 
         <div className="login-form-footer">
