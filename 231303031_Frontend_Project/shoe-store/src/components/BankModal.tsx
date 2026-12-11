@@ -3,11 +3,12 @@ import { useState } from 'react';
 interface Props {
   open: boolean;
   amount: number;
+  loading?: boolean;
   onClose: () => void;
   onConfirm: () => void;
 }
 
-export default function BankModal({ open, amount, onClose, onConfirm }: Props) {
+export default function BankModal({ open, amount, loading = false, onClose, onConfirm }: Props) {
   const [imgErr, setImgErr] = useState(false);
 
   if (!open) return null;
@@ -65,8 +66,8 @@ export default function BankModal({ open, amount, onClose, onConfirm }: Props) {
           </div>
         </div>
 
-        <button type="button" className="co-btn" onClick={onConfirm}>
-          XÁC NHẬN THANH TOÁN
+        <button type="button" className="co-btn" disabled={loading} onClick={onConfirm}>
+          {loading ? 'ĐANG XÁC NHẬN...' : 'XÁC NHẬN THANH TOÁN'}
         </button>
       </div>
     </div>

@@ -3,13 +3,15 @@ import { Link } from 'react-router';
 import BankModal from '../components/BankModal';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { addOrder, fmtPay, itemColor, itemSize } from '../services/orderService';
+import { useOrders } from '../hooks/useOrders';
+import { fmtPay, itemColor, itemSize } from '../services/orderService';
 import type { Order, PayMethod } from '../types/order';
 import '../styles/checkout.css';
 
 export default function Checkout() {
   const { user } = useAuth();
   const { cart, totalPrice, voucher, off, finalPrice, clearCart } = useCart();
+  const { placeOrder, loading } = useOrders();
 
   const [name, setName] = useState(user?.name || '');
   const [sdt, setSdt] = useState(user?.sdt || '');
@@ -22,8 +24,8 @@ export default function Checkout() {
 
   if (!user) return null;
 
-  const makeOrder = (status: string) => {
-    const order = addOrder({
+  const makeOrder = async (status: string) => {
+    const res = await placeOrder({
       uid: user.id,
       name: name.trim(),
       sdt: sdt.trim(),
@@ -46,10 +48,16 @@ export default function Checkout() {
       status,
     });
 
+    if (!res.success || !res.order) {
+      setErr(res.message || 'Đặt hàng thất bại.');
+      setQrOpen(false);
+      return;
+    }
+
     clearCart();
     setErr('');
     setQrOpen(false);
-    setDone(order);
+    setDone(res.order);
   };
 
   const onSubmit = (e: FormEvent) => {
@@ -252,8 +260,8 @@ export default function Checkout() {
               <span>{finalPrice.toLocaleString('vi-VN')}đ</span>
             </div>
 
-            <button type="submit" className="co-btn">
-              ĐẶT HÀNG
+            <button type="submit" className="co-btn" disabled={loading}>
+              {loading ? 'ĐANG XỬ LÝ...' : 'ĐẶT HÀNG'}
             </button>
           </div>
         </form>
@@ -262,6 +270,7 @@ export default function Checkout() {
       <BankModal
         open={qrOpen}
         amount={finalPrice}
+        loading={loading}
         onClose={() => setQrOpen(false)}
         onConfirm={() => makeOrder('Đã thanh toán')}
       />

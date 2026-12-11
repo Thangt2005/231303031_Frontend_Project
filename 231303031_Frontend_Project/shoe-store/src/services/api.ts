@@ -1,5 +1,6 @@
 import axios, { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import type { RegisterData, User } from '../types/auth';
+import type { NewOrder, Order } from '../types/order';
 
 interface StoredUser extends User {
   password: string;
@@ -7,6 +8,8 @@ interface StoredUser extends User {
 
 const KEY_USERS = 'users';
 const KEY_TOKEN = 'token';
+const KEY_ORDERS = 'orders_by_user';
+const KEY_ORDERS_SEED = 'orders_seeded';
 
 const MOCK_USERS: StoredUser[] = [
   {
@@ -76,6 +79,149 @@ function stripPass(u: StoredUser): User {
 
 function makeToken(uid: number): string {
   return `fake-jwt.${btoa(String(uid))}.${Date.now()}`;
+}
+
+function getTokenUid(config: InternalAxiosRequestConfig): number | null {
+  const raw = String(config.headers?.Authorization || '');
+  if (!raw.startsWith('Bearer ')) return null;
+  const parts = raw.slice(7).split('.');
+  if (parts.length < 2) return null;
+  try {
+    const uid = Number(atob(parts[1]));
+    return Number.isFinite(uid) && uid > 0 ? uid : null;
+  } catch {
+    return null;
+  }
+}
+
+const MOCK_ORDERS: Record<number, Order[]> = {
+  1: [
+    {
+      id: 'DH100001',
+      uid: 1,
+      name: 'Trần Đức Trí',
+      sdt: '0901234567',
+      address: 'Thủ Đức, TP. Hồ Chí Minh',
+      note: 'Giao giờ hành chính',
+      pay: 'cod',
+      items: [
+        {
+          id: 1,
+          name: "Nike Air Force 1 '07",
+          price: 2390000,
+          qty: 1,
+          size: 41,
+          color: 'Trắng',
+        },
+      ],
+      total: 2390000,
+      code: 'SHOE10',
+      off: 150000,
+      final: 2240000,
+      status: 'Đang giao hàng',
+      createdAt: '25/11/2026, 14:20:00',
+    },
+    {
+      id: 'DH100002',
+      uid: 1,
+      name: 'Trần Đức Trí',
+      sdt: '0901234567',
+      address: 'Thủ Đức, TP. Hồ Chí Minh',
+      note: '',
+      pay: 'bank',
+      items: [
+        {
+          id: 2,
+          name: 'Adidas Samba OG',
+          price: 2650000,
+          qty: 1,
+          size: 40,
+          color: 'Đen',
+        },
+      ],
+      total: 2650000,
+      code: 'GIAM50K',
+      off: 50000,
+      final: 2600000,
+      status: 'Đã giao',
+      createdAt: '20/11/2026, 09:15:00',
+    },
+    {
+      id: 'DH100003',
+      uid: 1,
+      name: 'Trần Đức Trí',
+      sdt: '0901234567',
+      address: 'Thủ Đức, TP. Hồ Chí Minh',
+      note: 'Đổi size khác',
+      pay: 'cod',
+      items: [
+        {
+          id: 4,
+          name: 'Vans Old Skool',
+          price: 1650000,
+          qty: 1,
+          size: 42,
+          color: 'Đen',
+        },
+      ],
+      total: 1650000,
+      code: '',
+      off: 0,
+      final: 1650000,
+      status: 'Đã hủy',
+      createdAt: '15/11/2026, 18:40:00',
+    },
+  ],
+  2: [
+    {
+      id: 'DH200001',
+      uid: 2,
+      name: 'Lê Minh Khang',
+      sdt: '0912345678',
+      address: 'Bình Thạnh, TP. Hồ Chí Minh',
+      note: '',
+      pay: 'bank',
+      items: [
+        {
+          id: 1,
+          name: "Nike Air Force 1 '07",
+          price: 2390000,
+          qty: 1,
+          size: 40,
+          color: 'Đen',
+        },
+      ],
+      total: 2390000,
+      code: '',
+      off: 0,
+      final: 2390000,
+      status: 'Đang giao hàng',
+      createdAt: '26/11/2026, 10:05:00',
+    },
+  ],
+};
+
+function readOrders(): Record<number, Order[]> {
+  let map: Record<number, Order[]> = {};
+  const raw = localStorage.getItem(KEY_ORDERS);
+  if (raw) {
+    try {
+      map = JSON.parse(raw);
+    } catch {
+      map = {};
+    }
+  }
+  if (!localStorage.getItem(KEY_ORDERS_SEED)) {
+    for (const [k, mocks] of Object.entries(MOCK_ORDERS)) {
+      const uid = Number(k);
+      const cur = map[uid] || [];
+      const ids = new Set(cur.map((o) => o.id));
+      map[uid] = [...cur, ...mocks.filter((m) => !ids.has(m.id))];
+    }
+    localStorage.setItem(KEY_ORDERS, JSON.stringify(map));
+    localStorage.setItem(KEY_ORDERS_SEED, '1');
+  }
+  return map;
 }
 
 function wait(ms = 250) {
@@ -157,6 +303,30 @@ async function fakeAdapter(config: InternalAxiosRequestConfig) {
     users[idx].password = body.newPassword;
     localStorage.setItem(KEY_USERS, JSON.stringify(users));
     return ok(config, { message: 'Đặt lại mật khẩu thành công' });
+  }
+
+  if (config.method === 'get' && path === 'orders') {
+    const uid = getTokenUid(config);
+    if (!uid) fail(config, 401, 'Vui lòng đăng nhập để xem đơn hàng');
+    const map = readOrders();
+    return ok(config, map[uid] ? [...map[uid]] : []);
+  }
+
+  if (config.method === 'post' && path === 'orders') {
+    const uid = getTokenUid(config);
+    if (!uid) fail(config, 401, 'Vui lòng đăng nhập để đặt hàng');
+    const data = body as NewOrder;
+    const order: Order = {
+      ...data,
+      uid,
+      id: `DH${Date.now().toString().slice(-6)}`,
+      status: data.status || 'Đang xử lý',
+      createdAt: new Date().toLocaleString('vi-VN'),
+    };
+    const map = readOrders();
+    map[uid] = [order, ...(map[uid] || [])];
+    localStorage.setItem(KEY_ORDERS, JSON.stringify(map));
+    return ok(config, order, 201);
   }
 
   fail(config, 404, 'Endpoint không tồn tại');

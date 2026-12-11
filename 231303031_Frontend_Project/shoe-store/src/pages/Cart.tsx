@@ -14,6 +14,7 @@ export default function Cart() {
     off,
     finalPrice,
     updateQuantity,
+    updateVariant,
     removeFromCart,
     applyVoucher,
     dropVoucher,
@@ -88,8 +89,9 @@ export default function Cart() {
                   const itemSizes = Array.isArray(item.sizes) && item.sizes.length > 0
                     ? item.sizes
                     : [38, 39, 40, 41, 42, 43, 44, 45];
-                  const itemColor = (Array.isArray(item.colors) && item.colors[0]) || 'Đen';
-                  const defVariant = `${itemSizes[0]} / ${itemColor}`;
+                  const itemColor = item.color || (Array.isArray(item.colors) && item.colors[0]) || 'Đen';
+                  const curSize = item.size || itemSizes[0];
+                  const defVariant = `${curSize} / ${itemColor}`;
 
                   return (
                     <tr key={item.id}>
@@ -104,7 +106,14 @@ export default function Cart() {
                             <Link to={`/products/${item.id}`} className="cart-item-name">
                               {item.name}
                             </Link>
-                            <select className="cart-item-select" defaultValue={defVariant}>
+                            <select
+                              className="cart-item-select"
+                              value={defVariant}
+                              onChange={(e) => {
+                                const [s, c] = e.target.value.split(' / ');
+                                updateVariant(item.id, Number(s) || s, c || itemColor);
+                              }}
+                            >
                               {itemSizes.map((size: number | string) => (
                                 <option key={size} value={`${size} / ${itemColor}`}>
                                   {size} / {itemColor}

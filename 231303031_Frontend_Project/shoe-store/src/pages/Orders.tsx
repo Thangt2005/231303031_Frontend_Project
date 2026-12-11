@@ -1,15 +1,23 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../context/AuthContext';
-import { fmtPay, getOrders } from '../services/orderService';
+import { useOrders } from '../hooks/useOrders';
+import { fmtPay } from '../services/orderService';
 import '../styles/checkout.css';
 
 const TABS = ['Tất cả', 'Đang xử lý', 'Đã thanh toán', 'Đang giao hàng', 'Đã giao', 'Đã hủy'];
 
 export default function Orders() {
   const { user } = useAuth();
+  const { list: all, loading, error, loadOrders } = useOrders();
   const [tab, setTab] = useState('Tất cả');
-  const all = getOrders(user?.id);
+
+  useEffect(() => {
+    if (user?.id) {
+      loadOrders();
+    }
+  }, [user?.id, loadOrders]);
+
   const list = tab === 'Tất cả' ? all : all.filter((o) => o.status === tab);
 
   return (
@@ -34,7 +42,15 @@ export default function Orders() {
         ))}
       </div>
 
-      {list.length === 0 ? (
+      {loading && all.length === 0 ? (
+        <div className="co-box co-done">
+          <p>Đang tải đơn hàng...</p>
+        </div>
+      ) : error ? (
+        <div className="co-box co-done">
+          <p className="co-err">{error}</p>
+        </div>
+      ) : list.length === 0 ? (
         <div className="co-box co-done">
           <h2>Chưa có đơn hàng nào</h2>
           <Link to="/products" className="co-btn">

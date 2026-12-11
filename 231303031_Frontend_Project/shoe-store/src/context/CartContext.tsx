@@ -17,6 +17,7 @@ export interface CartContextType {
   cart: CartItem[];
   addToCart: (product: any, quantity?: number) => void;
   updateQuantity: (id: number, quantity: number) => void;
+  updateVariant: (id: number, size: string | number, color: string) => void;
   removeFromCart: (id: number) => void;
   clearCart: () => void;
   totalItems: number;
@@ -64,6 +65,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'UPDATE_QUANTITY', payload: { id, quantity } });
   };
 
+  const updateVariant = (id: number, size: string | number, color: string) => {
+    dispatch({ type: 'UPDATE_VARIANT', payload: { id, size, color } });
+  };
+
   const removeFromCart = (id: number) => {
     dispatch({ type: 'REMOVE_FROM_CART', payload: id });
   };
@@ -98,6 +103,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         cart,
         addToCart,
         updateQuantity,
+        updateVariant,
         removeFromCart,
         clearCart,
         totalItems,
