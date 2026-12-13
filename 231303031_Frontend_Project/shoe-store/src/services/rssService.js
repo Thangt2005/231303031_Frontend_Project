@@ -1,9 +1,11 @@
+// false: đọc blog.xml; true: đọc bài từ website khác
+const READ_EXTERNAL = false;
+
 // Proxy được cấu hình trong vite.config.js
 const RSS_URL = '/rss-proxy/feed/';
 
-// File dự phòng đặt trong thư mục public
-const BACKUP_URL = '/blog.xml';
-
+// File dự phòng trong thư mục public
+const BACKUP_URL = (import.meta.env?.BASE_URL || '/') + 'blog.xml';
 // Lấy nội dung của thẻ con
 function getText(parent, tagName) {
   const element = parent.getElementsByTagName(tagName)[0];
@@ -94,12 +96,16 @@ async function loadRss(url) {
   return parseRssXml(xmlText);
 }
 
-// Thử proxy trước, nếu lỗi thì dùng blog.xml
-export async function getBlogPosts() {
+// Lấy bài viết theo nguồn đã chọn
+export async function getBlogPosts(readExternal = READ_EXTERNAL) {
+  if (!readExternal) {
+    return await loadRss(BACKUP_URL);
+  }
+
   try {
     return await loadRss(RSS_URL);
-  } catch (error) {
-    console.log('Không lấy được RSS qua proxy, dùng blog.xml', error);
+  } catch {
+    // Website bên ngoài lỗi thì đọc blog.xml
     return await loadRss(BACKUP_URL);
   }
 }
