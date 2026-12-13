@@ -22,6 +22,13 @@ export const cartReducer = (state, action) => {
       );
     }
 
+    case 'UPDATE_VARIANT': {
+      const { id, size, color } = action.payload;
+      return state.map((item) =>
+        item.id === id ? { ...item, size, color } : item
+      );
+    }
+
     case 'REMOVE_FROM_CART': {
       return state.filter((item) => item.id !== action.payload);
     }

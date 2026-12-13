@@ -1,14 +1,17 @@
 import { useState, FormEvent } from 'react';
 import { Link } from 'react-router';
+import BankModal from '../components/BankModal';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { addOrder, fmtPay, itemColor, itemSize } from '../services/orderService';
+import { useOrders } from '../hooks/useOrders';
+import { fmtPay, itemColor, itemSize } from '../services/orderService';
 import type { Order, PayMethod } from '../types/order';
 import '../styles/checkout.css';
 
 export default function Checkout() {
   const { user } = useAuth();
   const { cart, totalPrice, voucher, off, finalPrice, clearCart } = useCart();
+  const { placeOrder, loading } = useOrders();
 
   const [name, setName] = useState(user?.name || '');
   const [sdt, setSdt] = useState(user?.sdt || '');
@@ -16,26 +19,13 @@ export default function Checkout() {
   const [note, setNote] = useState('');
   const [pay, setPay] = useState<PayMethod>('cod');
   const [err, setErr] = useState('');
+  const [qrOpen, setQrOpen] = useState(false);
   const [done, setDone] = useState<Order | null>(null);
 
   if (!user) return null;
 
-  const onSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (cart.length === 0) {
-      setErr('Giỏ hàng đang trống.');
-      return;
-    }
-    if (!name.trim() || !sdt.trim() || !address.trim()) {
-      setErr('Vui lòng nhập đầy đủ họ tên, số điện thoại và địa chỉ.');
-      return;
-    }
-    if (!/^[0-9]{9,11}$/.test(sdt.trim())) {
-      setErr('Số điện thoại không hợp lệ.');
-      return;
-    }
-
-    const order = addOrder({
+  const makeOrder = async (status: string) => {
+    const res = await placeOrder({
       uid: user.id,
       name: name.trim(),
       sdt: sdt.trim(),
@@ -55,11 +45,43 @@ export default function Checkout() {
       code: voucher?.code || '',
       off,
       final: finalPrice,
+      status,
     });
+
+    if (!res.success || !res.order) {
+      setErr(res.message || 'Đặt hàng thất bại.');
+      setQrOpen(false);
+      return;
+    }
 
     clearCart();
     setErr('');
-    setDone(order);
+    setQrOpen(false);
+    setDone(res.order);
+  };
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (cart.length === 0) {
+      setErr('Giỏ hàng đang trống.');
+      return;
+    }
+    if (!name.trim() || !sdt.trim() || !address.trim()) {
+      setErr('Vui lòng nhập đầy đủ họ tên, số điện thoại và địa chỉ.');
+      return;
+    }
+    if (!/^[0-9]{9,11}$/.test(sdt.trim())) {
+      setErr('Số điện thoại không hợp lệ.');
+      return;
+    }
+
+    if (pay === 'bank') {
+      setErr('');
+      setQrOpen(true);
+      return;
+    }
+
+    makeOrder('Đang xử lý');
   };
 
   if (done) {
@@ -238,12 +260,20 @@ export default function Checkout() {
               <span>{finalPrice.toLocaleString('vi-VN')}đ</span>
             </div>
 
-            <button type="submit" className="co-btn">
-              ĐẶT HÀNG
+            <button type="submit" className="co-btn" disabled={loading}>
+              {loading ? 'ĐANG XỬ LÝ...' : 'ĐẶT HÀNG'}
             </button>
           </div>
         </form>
       )}
+
+      <BankModal
+        open={qrOpen}
+        amount={finalPrice}
+        loading={loading}
+        onClose={() => setQrOpen(false)}
+        onConfirm={() => makeOrder('Đã thanh toán')}
+      />
     </div>
   );
 }

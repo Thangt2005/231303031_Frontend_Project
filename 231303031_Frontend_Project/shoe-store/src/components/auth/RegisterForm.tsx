@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import '../../styles/login.css';
 
 export default function RegisterForm() {
-  const { register } = useAuth();
+  const { register, loading } = useAuth();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -37,7 +37,7 @@ export default function RegisterForm() {
     setOtpMessage(`Đã gửi mã OTP đến email. OTP: ${randOtp}`);
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
     if (!genOtp) {
@@ -70,7 +70,7 @@ export default function RegisterForm() {
       return;
     }
 
-    const result = register({
+    const result = await register({
       username: formData.username,
       password: formData.password,
       name: formData.fullName,
@@ -174,8 +174,8 @@ export default function RegisterForm() {
           )}
         </div>
 
-        <button type="submit" className="login-submit-btn">
-          Đăng ký
+        <button type="submit" className="login-submit-btn" disabled={loading}>
+          {loading ? 'Đang đăng ký...' : 'Đăng ký'}
         </button>
 
         <div className="login-form-footer">

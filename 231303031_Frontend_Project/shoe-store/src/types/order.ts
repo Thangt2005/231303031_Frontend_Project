@@ -39,4 +39,5 @@ export interface NewOrder {
   code: string;
   off: number;
   final: number;
+  status?: string;
 }
